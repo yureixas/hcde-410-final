@@ -3,11 +3,13 @@
 ## License:
 Creative Commons License and MIT License
 
-## Datasets I will be using:
-[List of Wikipedia statistics](https://meta.wikimedia.org/wiki/List_of_Wikipedias)
-[LinguaMeta](https://github.com/google-research/url-nlp/blob/main/linguameta/README.md)
-[Wikipedia Diversity Observatory](https://github.com/marcmiquel/WDO/)
-
+## Datasets used:
+- [List of Wikipedia statistics](https://meta.wikimedia.org/wiki/List_of_Wikipedias)
+This source is the main dataset being used to show representation of Wikipedia language editions
+- [LinguaMeta](https://github.com/google-research/url-nlp/blob/main/linguameta/README.md)
+This source is used to help show data of speakers around the world per language
+- [Wikipedia Diversity Observatory](https://github.com/marcmiquel/WDO/)
+This source is used to as a reference and to make comparisons on data.
 
 # A4.ipynb
 
