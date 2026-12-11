@@ -73,6 +73,215 @@ if row["macrolanguage_bcp_47_code"]:
 **What I changed:** I changed the variables to match what I wrote and then verified it worked by cross-referencing with the datasets.
 
 
+**My input:** How can I create a visual pie chart of languages in Wikipedia that are found in LinguaMeta?
+
+AI Output:
+```
+# Find matching and unmatched language codes
+matched_languages = wikipedia_languages.intersection(lingua_languages)
+unmatched_languages = wikipedia_languages.difference(lingua_languages)
+
+# Calculate counts
+matched_count = len(matched_languages)
+unmatched_count = len(unmatched_languages)
+
+print("Languages in LinguaMeta:", matched_count)
+print("Languages not in LinguaMeta:", unmatched_count)
+print("Total Wikipedia languages:", len(wikipedia_languages))
+
+# Create pie chart
+labels = ["Found in LinguaMeta", "Not found in LinguaMeta"]
+values = [matched_count, unmatched_count]
+
+plt.figure(figsize=(8, 8))
+
+plt.pie(
+    values,
+    labels=labels,
+    autopct="%1.1f%%",
+    startangle=90
+)
+
+plt.title("Wikipedia Language Editions Found in LinguaMeta")
+plt.show()
+
+```
+
+**What I changed** I rewrote the variables and labels to better fit what was being reflected in the chart
+
+**My input** Currently, Mandarin Chinese is not counted in Chinese speakers, and it also doesn't have its own corresponding Wikipedia dataset. Help me figure out how I could include it into the count
+
+**AI Input**:
+```
+if "cmn" in wiki_grouped and "zh" in wiki_grouped:
+
+    wiki_grouped["zh"]["estimated_number_of_speakers"] = (
+        wiki_grouped["cmn"]["estimated_number_of_speakers"]
+    )
+
+    # Remove Mandarin Chinese so it isn't counted separately
+    del wiki_grouped["cmn"]
+```
+
+**What I changed** I didn't change anything from this output since it was correct.
+
+
+**My input** I need help creating a scatterplot that shows a line of best fit for language speakers to articles and another scatterplot for active users too
+
+**AI Input**
+```
+
+# Create DataFrame AFTER aggregation
+
+
+df = pd.DataFrame.from_dict(wiki_grouped, orient="index")
+
+df["estimated_number_of_speakers"] = pd.to_numeric(
+    df["estimated_number_of_speakers"],
+    errors="coerce"
+)
+
+df["articles"] = pd.to_numeric(
+    df["articles"],
+    errors="coerce"
+)
+
+df["activeusers"] = pd.to_numeric(
+    df["activeusers"],
+    errors="coerce"
+)
+
+def create_scatterplot(df, y_column, y_label, title):
+
+    plot_df = df[
+        (df["estimated_number_of_speakers"] > 0) &
+        (df[y_column] > 0)
+    ].copy()
+
+    x = plot_df["estimated_number_of_speakers"]
+    y = plot_df[y_column]
+
+    # Calculate line of best fit in log space
+    slope, intercept = np.polyfit(
+        np.log10(x),
+        np.log10(y),
+        1
+    )
+
+    # Calculate predicted values
+    predicted_log_y = intercept + slope * np.log10(x)
+
+    # Calculate residuals
+    plot_df["residual"] = np.log10(y) - predicted_log_y
+
+    # Calculate predicted values in original units
+    plot_df["predicted"] = 10 ** predicted_log_y
+
+    # Plot
+    x_line = np.logspace(
+        np.log10(x.min()),
+        np.log10(x.max()),
+        100
+    )
+
+    
+
+    y_line = 10 ** (intercept + slope * np.log10(x_line))
+    
+
+    plt.figure(figsize=(10, 6))
+    plt.scatter(x, y, alpha=0.5)
+    plt.plot(x_line, y_line, color="red")
+
+    plt.xscale("log")
+    plt.yscale("log")
+
+    plt.xlabel("Estimated Number of Speakers")
+    plt.ylabel(y_label)
+    plt.title(title)
+
+    plt.show()
+
+
+
+create_scatterplot(
+    df,
+    "articles",
+    "Wikipedia Articles",
+    "Language Speakers vs. Wikipedia Articles"
+)
+
+create_scatterplot(
+    df,
+    "activeusers",
+    "Wikipedia Active Users",
+    "Language Speakers vs. Wikipedia Active Users"
+)
+
+```
+
+**My Changes** I originally changed the scale to not be log but decided that the original output worked best to showcase
+
+
+**My input** I need help figuring out how to showcase a bar chart that shows the proportions of speakers to articles and the top 20 underrepresented and overrepresented from it.
+
+**AI Input**
+```
+
+# Keep languages with valid speaker counts
+representation_df = df[
+    (df["estimated_number_of_speakers"] > 0) &
+    (df["articles"] >= 0)
+].copy()
+
+# Calculate total speakers and articles
+total_speakers = representation_df[
+    "estimated_number_of_speakers"
+].sum()
+
+total_articles = representation_df["articles"].sum()
+
+# Calculate each language's percentage of speakers
+representation_df["speaker_share"] = (
+    representation_df["estimated_number_of_speakers"] /
+    total_speakers
+)
+
+
+
+# Calculate each language's percentage of Wikipedia articles
+representation_df["article_share"] = (
+    representation_df["articles"] /
+    total_articles
+)
+
+# Calculate representation ratio
+representation_df["representation_ratio"] = (
+    representation_df["article_share"] /
+    representation_df["speaker_share"]
+)
+
+top_20 = representation_df.nlargest( 20, "estimated_number_of_speakers")
+
+overrepresented = top_20.nlargest( 10, "representation_ratio")
+
+underrepresented = top_20.nsmallest( 10, "representation_ratio")
+
+
+
+plt.figure(figsize=(10, 6))
+
+plt.barh(
+    overrepresented["english_name"],
+    overrepresented["representation_ratio"]
+)
+
+
+```
+
+**What I changed** This code currently have bugs, so I am going to be changing it to better represent the top 20 
+
+
 ## References
 - Johnson, I., Lescak, E. "Considerations for multilingual Wikipedia research." arXiv (2022). https://arxiv.org/abs/2204.02483 
 - Miquel-Ribé, M., Laniado, D. The Wikipedia Diversity Observatory: helping communities to bridge content gaps through interactive interfaces. J Internet Serv Appl 12, 10 (2021). https://doi.org/10.1186/s13174-021-00141-y
