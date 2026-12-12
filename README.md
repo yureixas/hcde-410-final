@@ -21,11 +21,12 @@ Look at A4.ipynb first to see the context behind my project and A7.ipynb to see 
 
 This notebook contains information on my project plan for HCDE 410. My project is focused on learning how much access someone has to information online based on the language they speak, specifically for Wikipedia.
 
-My overview contains information on my motivation & problem, research questions, and hypothesis. The background section provides context for the project and shows related work and sources I will be incorporating in my project. The methodology section shows the datasets I will use, the data analysis plan, and limitations. 
+My overview contains information on my motivation & problem, research questions, and hypothesis. The background section provides research context for the project and shows related work and sources I used to inform my project. The methodology section shows how I cleaned my datasets, the datasets I used, the data analysis plan, and limitations. The changes section shows the changes I made from my original A4 report. 
+
 
 ## A7.ipynb
 
-This notebook contains my findings on my research questions in A4, discussion on the scope, limitations, values and implications, and my changes from my original A4 report. 
+This notebook contains my findings on my research questions in A4, with a section that shows the context of the number of languages in Wikipedia compared to LinguaMeta. It also shows my data visualization for my research questions and my response to each. My discussion section focuses on the scope, limitations, values and implications of my project. My conclusion section discusses my results and final thoughts including answering my original hypotheses from A4. 
 
 ### AI Usage:
 
@@ -255,8 +256,7 @@ plt.gca().invert_yaxis()
 plt.show()
 ```
 
-**What I changed** This code was used to make the four graphs for Research Question 3 to help visualize them as horizontal bar graphs. I changed the variables for each to better represent what I wanted to show and also the titles.
-
+**What I changed** This code was used to make the two graphs for Research Question 3 to help visualize them as horizontal bar graphs. I changed the variables for each to better represent what I wanted to show and also the titles.
 
 **My input:** Please help me add R^2 values to my scatterplot graphs
 
