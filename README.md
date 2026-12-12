@@ -5,13 +5,17 @@ Creative Commons License and MIT License
 
 ## Datasets used:
 
-- linguameta.tsv: Dataset from [LinguaMeta](https://github.com/google-research/url-nlp/blob/main/linguameta/README.md) from August 1, 2025. This source is used to help show data around the world per language
+- (linguameta.tsv)[hcde-410-final/data/linguameta.tsv]: Dataset from [LinguaMeta](https://github.com/google-research/url-nlp/blob/main/linguameta/README.md) from August 1, 2025. This source is used to help show estimated speaker data around the world per language, which comes from Google Research lab
 
-- wikipedia_stats_site_2025.tsv: Dataset from [List of Wikipedia statistics](https://meta.wikimedia.org/wiki/List_of_Wikipedias), specifically [this dataset](https://commons.wikimedia.org/w/index.php?title=Data:Wikipedia_statistics/data.tab&oldid=1064593110) from 21:47, August 1, 2025. This source is the main dataset being used to show representation of Wikipedia language editions
+- (wikipedia_site_stats.tsv)[hcde-410-final/data/wikipedia_site_stats.tsv]: Dataset from [List of Wikipedia statistics](https://meta.wikimedia.org/wiki/List_of_Wikipedias), specifically [this dataset](https://commons.wikimedia.org/w/index.php?title=Data:Wikipedia_statistics/data.tab&oldid=1312109150) from Mon Dec 7 19:45 UTC 2026. This source is the main dataset being used to show representation of Wikipedia language editions. The dataset from List of Wikipedia statistics is the main dataset being used to show representation of Wikipedia language editions, which contains information on amount of Wikipedia sites that correspond to a language, including active users, admins, articles, edits, files, pages, and users.
 
 - [Wikipedia Diversity Observatory](https://github.com/marcmiquel/WDO/)
 This source is used as a reference and to make comparisons on data.
 
+
+## How to use this repository
+
+Look at A4.ipynb first to see the context behind my project and A7.ipynb to see findings and discussions that I have done for the data I examined.
 
 ## A4.ipynb
 
@@ -21,7 +25,7 @@ My overview contains information on my motivation & problem, research questions,
 
 ## A7.ipynb
 
-This notebook contains my discussion and data visualization. It is currently a work-in-progress.
+This notebook contains my findings on my research questions in A4, discussion on the scope, limitations, values and implications, and my changes from my original A4 report. 
 
 ### AI Usage:
 
@@ -223,69 +227,69 @@ create_scatterplot(
 **My Changes** I originally changed the scale to not be log but decided that the original output worked best to showcase
 
 
-**My input** I need help figuring out how to showcase a bar chart that shows the proportions of speakers to articles and the top 20 underrepresented and overrepresented from it.
+**My input** I need help figuring out how to showcase a bar chart that shows the proportions of speakers to articles and the top 10 underrepresented and overrepresented from it.
 
 **AI Input**
 ```
-
 # Keep languages with valid speaker counts
-representation_df = df[
-    (df["estimated_number_of_speakers"] > 0) &
-    (df["articles"] >= 0)
+valid_speakers = df[
+    df["estimated_number_of_speakers"] > 0
 ].copy()
 
-# Calculate total speakers and articles
-total_speakers = representation_df[
-    "estimated_number_of_speakers"
-].sum()
-
-total_articles = representation_df["articles"].sum()
-
-# Calculate each language's percentage of speakers
-representation_df["speaker_share"] = (
-    representation_df["estimated_number_of_speakers"] /
-    total_speakers
+# Sort by estimated number of speakers
+top_speakers = valid_speakers.nlargest(
+    10, "estimated_number_of_speakers"
 )
-
-
-
-# Calculate each language's percentage of Wikipedia articles
-representation_df["article_share"] = (
-    representation_df["articles"] /
-    total_articles
-)
-
-# Calculate representation ratio
-representation_df["representation_ratio"] = (
-    representation_df["article_share"] /
-    representation_df["speaker_share"]
-)
-
-top_20 = representation_df.nlargest( 20, "estimated_number_of_speakers")
-
-overrepresented = top_20.nlargest( 10, "representation_ratio")
-
-underrepresented = top_20.nsmallest( 10, "representation_ratio")
-
-
 
 plt.figure(figsize=(10, 6))
 
 plt.barh(
-    overrepresented["english_name"],
-    overrepresented["representation_ratio"]
+    top_speakers["english_name"],
+    top_speakers["estimated_number_of_speakers"]
 )
 
-
+plt.xlabel("Estimated Number of Speakers")
+plt.ylabel("Language")
+plt.title("Top 10 Most Spoken Languages (LinguaMeta)")
+plt.gca().invert_yaxis()
+plt.show()
 ```
 
-**What I changed** This code currently have bugs, so I am going to be changing it to better represent the top 20 
+**What I changed** This code was used to make the four graphs for Research Question 3 to help visualize them as horizontal bar graphs. I changed the variables for each to better represent what I wanted to show and also the titles.
+
+
+**My input:** Please help me add R^2 values to my scatterplot graphs
+
+AI output:
+```
+from scipy.stats import linregress
+import numpy as np
+import matplotlib.pyplot as plt
+
+slope, intercept, r_value, p_value, std_err = linregress(x, y)
+
+r_squared = r_value ** 2
+
+plt.scatter(x, y)
+
+plt.plot(
+    x,
+    slope * x + intercept,
+    color="red",
+    label=f"Line of best fit (R² = {r_squared:.3f})"
+)
+
+plt.xlabel("Number of Speakers")
+plt.ylabel("Number of Wikipedia Articles")
+
+plt.legend()
+plt.show()
+```
+
+**What I changed** I changed the output by including some of the specific lines to visualize the R^2 value for my scatterplot graphs.
 
 
 ## References
 - Johnson, I., Lescak, E. "Considerations for multilingual Wikipedia research." arXiv (2022). https://arxiv.org/abs/2204.02483 
 - Miquel-Ribé, M., Laniado, D. The Wikipedia Diversity Observatory: helping communities to bridge content gaps through interactive interfaces. J Internet Serv Appl 12, 10 (2021). https://doi.org/10.1186/s13174-021-00141-y
 - Sandy Ritchie, Daan van Esch, Uche Okonkwo, Shikhar Vashishth, and Emily Drummond. 2024. LinguaMeta: Unified Metadata for Thousands of Languages. In Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024), pages 10530–10538, Torino, Italia. ELRA and ICCL. https://aclanthology.org/2024.lrec-main.921/  
-
-
-comments: Maybe add some instructions like: which file open first, how to use the dataset. Overall, I think it's on a great track for moving to A7(Eva) (for github readme )
